@@ -179,7 +179,11 @@ export type SubtitleStyle = {
   bottomOffset: number;
 };
 
+export type PlayerSetting = "use_libass" | "animeskip_enabled";
+
 export type PlayerApi = {
+  /** Native-only settings this player acts on. Absent means all of them. */
+  settings?: readonly PlayerSetting[];
   open(source: PlayerSource): Promise<void>;
   state(): Promise<PlayerState>;
   /** Native seek preview. Absent in browser-only players. */

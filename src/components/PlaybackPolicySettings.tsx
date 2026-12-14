@@ -1,7 +1,10 @@
 import type { WebPlayerSettings } from "../lib/webSettings";
 import { Select } from "./Select";
 import type { SyncPreferenceType } from "../lib/settingsBlob";
-import { platform } from "../platform/index.ts";
+import { platform, type PlayerSetting } from "../platform/index.ts";
+
+const playerActsOn = (setting: PlayerSetting) =>
+  !!platform.player && (platform.player.settings?.includes(setting) ?? true);
 
 export function PlaybackPolicySettings({ section, settings, ready, addonNames = [], onChange }: {
   section: "next" | "scope" | "skipping" | "render";
@@ -49,13 +52,13 @@ export function PlaybackPolicySettings({ section, settings, ready, addonNames = 
     {toggle("Reuse binge group", "Prefer the previously used release when auto-selecting another source for this title.", "stream_auto_play_reuse_binge_group", settings.reuseBingeGroup)}
   </>;
   if (section === "skipping") return <>
-    <p>{platform.player ? "Use native IntroDB/AniSkip timing providers, with optional AnimeSkip. Not every title has timings." : "Skip buttons use available IntroDB timings. Not every title has timings; additional native providers are not available in browsers."}</p>
-    {platform.player && toggle("AnimeSkip", "Also use AnimeSkip timings with your client ID below.", "animeskip_enabled", settings.animeSkipEnabled)}
+    <p>{playerActsOn("animeskip_enabled") ? "Use native IntroDB/AniSkip timing providers, with optional AnimeSkip. Not every title has timings." : "Skip buttons use available IntroDB timings. Not every title has timings; additional native providers are not available in browsers."}</p>
+    {playerActsOn("animeskip_enabled") && toggle("AnimeSkip", "Also use AnimeSkip timings with your client ID below.", "animeskip_enabled", settings.animeSkipEnabled)}
     <div className="playback-addon-scope"><strong>Automatically skip</strong>
       <div className="toggle-list">{[["intro", "Intros"], ["recap", "Recaps"], ["outro", "End credits"]].map(([value, label]) => <label className="toggle-row" key={value}><span>{label}</span><span className="switch"><input type="checkbox" disabled={!ready || !settings.skipIntroEnabled} checked={settings.autoSkipSegmentTypes.includes(value)} onChange={(event) => save("auto_skip_segment_types", "string_set", event.target.checked ? [...settings.autoSkipSegmentTypes, value] : settings.autoSkipSegmentTypes.filter((kind) => kind !== value))} /><i /></span></label>)}</div>
     </div>
   </>;
   return <>
-    {platform.player ? toggle("Preserve ASS/SSA styling (libass)", "LibMPV always renders through libass. Enable to preserve the subtitle file's fonts, positioning and effects; disable to apply your style overrides.", "use_libass", settings.useLibass) : <p>Browser text cues use the styles below. Full ASS/SSA effects need a separate libass/WebAssembly renderer; the Android OpenGL/Canvas render modes are not available here.</p>}
+    {playerActsOn("use_libass") ? toggle("Preserve ASS/SSA styling (libass)", "LibMPV always renders through libass. Enable to preserve the subtitle file's fonts, positioning and effects; disable to apply your style overrides.", "use_libass", settings.useLibass) : platform.player ? <p>The styles below apply to text subtitles.</p> : <p>Browser text cues use the styles below. Full ASS/SSA effects need a separate libass/WebAssembly renderer; the Android OpenGL/Canvas render modes are not available here.</p>}
   </>;
 }

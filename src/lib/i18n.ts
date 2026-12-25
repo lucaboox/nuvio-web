@@ -29,6 +29,7 @@ export const LOCALES: Array<{ tag: string; label: string }> = [
   { tag: "fr", label: "Français" },
   { tag: "it", label: "Italiano" },
   { tag: "ja", label: "日本語" },
+  { tag: "he", label: "עברית" },
 ];
 
 const STORAGE_KEY = "nuvio-web-language";

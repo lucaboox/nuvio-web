@@ -34,7 +34,7 @@ test("the boot label matches the locale files", () => {
   // The strings are duplicated into public/boot-label.js because plain HTML
   // loaded before the bundle cannot import them. This is what keeps the locale
   // files the one place a translation is corrected.
-  for (const tag of ["de", "es", "fr", "it", "ja"])
+  for (const tag of ["de", "es", "fr", "it", "ja", "he"])
     assert.equal(
       boot({ stored: tag, languages: ["en-US"] }),
       read(tag)["boot.loading"],
@@ -46,6 +46,7 @@ test("the boot label matches the locale files", () => {
 test("the boot label follows the device when nothing is stored", () => {
   assert.equal(boot({ stored: null, languages: ["fr-CA", "en"] }), read("fr")["boot.loading"]);
   assert.equal(boot({ stored: "system", languages: ["ja-JP"] }), read("ja")["boot.loading"]);
+  assert.equal(boot({ stored: "system", languages: ["he-IL"] }), read("he")["boot.loading"]);
   // An unlisted language falls back to the English already in the markup.
   assert.equal(boot({ stored: null, languages: ["pt-BR"] }), read("en")["boot.loading"]);
 });

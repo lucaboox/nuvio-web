@@ -17,6 +17,7 @@
     fr: "Chargement de Nuvio…",
     it: "Caricamento di Nuvio…",
     ja: "Nuvio を読み込んでいます…",
+    he: "Nuvio נטענת…",
   };
 
   function chosen() {
